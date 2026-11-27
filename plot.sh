@@ -8,12 +8,10 @@
 #SBATCH --output=logs/plot-%N-%j.out
 #SBATCH --error=logs/plot-%N-%j.err
 
-# Ensure current environment is GPM_ENV
-CURRENT_ENV=$(conda info --json | jq -r '.active_prefix_name')
-if [ "$CURRENT_ENV" != "GPM_ENV" ]; then
-    echo "Please activate the GPM_ENV conda environment before running this script."
-    exit 1
-fi
+# Reads CSVs from $LOG_DIR (default: logs) and writes figures to $PLOT_DIR
+# (default: plots) and LaTeX tables to $TABLE_DIR (default: tables); see common.sh.
+source "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/common.sh"
+require_gpm_env
 
 python plot-hclwe.py
 python plot-intuition.py
@@ -22,8 +20,8 @@ python plot-hist-rt-new.py hist-rt hist-rt-cpu
 python plot-hist-new.py hist-da
 python plot-mnist-new.py mnist-da-beta-by-2
 
+# Tables 2-4 (LaTeX + plain-text preview)
+python make-tables.py
 
-git add plots/*.png
-git add plots/*.pdf
-git commit -m "Add plots"
-git push
+git_sync "Add plots and tables" "$PLOT_DIR"/*.png "$PLOT_DIR"/*.pdf "$TABLE_DIR"/*.tex
+

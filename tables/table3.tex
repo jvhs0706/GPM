@@ -1,0 +1,12 @@
+\begin{tabular}{llcccc}
+\toprule
+\multirow{2}{*}{Task} & Model & \multicolumn{2}{c}{$\|q(D)\|$} & \multicolumn{2}{c}{$\|q(D) - q(D^\prime)\|$} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+ & Converged & \ding{55} & \ding{51} & \ding{55} & \ding{51} \\
+\midrule
+MNIST & LeNet5 & 0.33 & 0.047 & 0.024 & $1.9 \times 10^{-6}$ \\
+CIFAR-10 & VGG19 & 11 & 13 & 1.3 & 0.88 \\
+CIFAR-10 & ResNet50 & 1100 & 2.9 & 130 & 0.32 \\
+CIFAR-10 & MobileNetV2 & 10 & 6.1 & 1.2 & 0.65 \\
+\bottomrule
+\end{tabular}

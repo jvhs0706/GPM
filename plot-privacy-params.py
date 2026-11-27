@@ -2,6 +2,11 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 from theoretical_utils import *
+import os
+
+PLOT_DIR = os.environ.get('PLOT_DIR', 'plots')
+os.makedirs(PLOT_DIR, exist_ok=True)
+
 
 sns.set_palette('bright')  # or 'deep', 'bright', etc.
 sns.set_style('whitegrid')  # or 'darkgrid', 'white', 'dark', etc.
@@ -86,4 +91,4 @@ if __name__ == "__main__":
 
     # Save the figure
     plt.tight_layout()
-    plt.savefig('plots/privacy_bound_gaussian.pdf', format='pdf', bbox_inches='tight')
+    plt.savefig(os.path.join(PLOT_DIR, 'privacy_bound_gaussian.pdf'), format='pdf', bbox_inches='tight')

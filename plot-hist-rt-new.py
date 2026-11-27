@@ -5,6 +5,11 @@ from theoretical_utils import *
 import pandas as pd
 import os, sys
 
+LOG_DIR = os.environ.get('LOG_DIR', 'logs')
+PLOT_DIR = os.environ.get('PLOT_DIR', 'plots')
+os.makedirs(PLOT_DIR, exist_ok=True)
+
+
 sns.set_palette('bright')  # or 'deep', 'bright', etc.
 sns.set_style('whitegrid')  # or 'darkgrid', 'white', 'dark', etc.
 
@@ -54,8 +59,8 @@ def plot_success_rate(ax, df_cuda, df_cpu, num_bins, eps_comp):
 if __name__ == '__main__':
     log_fn_cuda = sys.argv[1]
     log_fn_cpu = sys.argv[2]
-    df_cuda = pd.read_csv(f'logs/{log_fn_cuda}.csv')
-    df_cpu = pd.read_csv(f'logs/{log_fn_cpu}.csv')
+    df_cuda = pd.read_csv(os.path.join(LOG_DIR, f'{log_fn_cuda}.csv'))
+    df_cpu = pd.read_csv(os.path.join(LOG_DIR, f'{log_fn_cpu}.csv'))
 
     fig, axs = plt.subplots(4, 3, figsize=(13, 10), sharex=True, sharey=True)
 
@@ -94,4 +99,4 @@ if __name__ == '__main__':
 
 
     plt.tight_layout()
-    plt.savefig('plots/hist-rt-new.pdf', format='pdf', bbox_inches='tight')
+    plt.savefig(os.path.join(PLOT_DIR, 'hist-rt-new.pdf'), format='pdf', bbox_inches='tight')

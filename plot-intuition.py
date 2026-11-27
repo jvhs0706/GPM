@@ -3,6 +3,11 @@ import matplotlib.pyplot as plt
 from scipy.stats import norm
 import seaborn as sns
 import math
+import os
+
+PLOT_DIR = os.environ.get('PLOT_DIR', 'plots')
+os.makedirs(PLOT_DIR, exist_ok=True)
+
 
 sns.set_palette('bright')  # or 'deep', 'bright', etc.
 sns.set_style('white')  # or 'darkgrid', 'white', 'dark', etc.
@@ -116,4 +121,4 @@ plt.text(
 )
 
 # Save the figure
-plt.savefig("plots/gpm_density.pdf", format='pdf', bbox_inches='tight')
+plt.savefig(os.path.join(PLOT_DIR, 'gpm_density.pdf'), format='pdf', bbox_inches='tight')

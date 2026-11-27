@@ -3,6 +3,10 @@ import matplotlib.pyplot as plt
 from scipy.stats import multivariate_normal
 import os
 
+PLOT_DIR = os.environ.get('PLOT_DIR', 'plots')
+os.makedirs(PLOT_DIR, exist_ok=True)
+
+
 # ---- Font Size Settings ----
 plt.rcParams.update({
     'font.size': 15,
@@ -83,7 +87,6 @@ axes[1].text(w[0] + text_offset, w[1] + text_offset,
               r'$\mathbf{w}$', color='red', fontsize=14, weight='bold')
 
 # Save
-os.makedirs('plots', exist_ok=True)
 plt.tight_layout()
-plt.savefig('plots/comparison.png', bbox_inches='tight', dpi=500)
+plt.savefig(os.path.join(PLOT_DIR, 'comparison.png'), bbox_inches='tight', dpi=500)
 plt.show()

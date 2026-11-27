@@ -5,6 +5,11 @@ from theoretical_utils import *
 import pandas as pd
 import os, sys
 
+LOG_DIR = os.environ.get('LOG_DIR', 'logs')
+PLOT_DIR = os.environ.get('PLOT_DIR', 'plots')
+os.makedirs(PLOT_DIR, exist_ok=True)
+
+
 sns.set_palette('bright')  # or 'deep', 'bright', etc.
 sns.set_style('whitegrid')  # or 'darkgrid', 'white', 'dark', etc.
 
@@ -41,7 +46,7 @@ def plot_success_rate(ax, df, eps_comp, clip_norm):
 
 if __name__ == '__main__':
     log_fn = sys.argv[1]
-    df = pd.read_csv(f'logs/{log_fn}.csv')
+    df = pd.read_csv(os.path.join(LOG_DIR, f'{log_fn}.csv'))
 
     fig, axs = plt.subplots(2, 4, figsize=(16, 6), sharex=True, sharey=True)
 
@@ -95,4 +100,4 @@ if __name__ == '__main__':
 
 
     plt.tight_layout()
-    plt.savefig('plots/mnist-da-new.pdf', format='pdf', bbox_inches='tight')
+    plt.savefig(os.path.join(PLOT_DIR, 'mnist-da-new.pdf'), format='pdf', bbox_inches='tight')
