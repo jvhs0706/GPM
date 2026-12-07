@@ -15,10 +15,11 @@ The repository contains the code, the experiment and plotting scripts, the Conda
 - System tools: `bc`, `jq`, `git`, `wget`, `unzip`.
 - All Python dependencies, including SageMath for discrete Gaussian sampling, are installed through `env-start.yaml`.
 
-**Expected runtimes** (one A100 or RTX A6000 GPU per job, measured by the ARI reviewers):
+**Expected runtimes** (one A100 or RTX A6000 GPU per job, measured by the ARI reviewers). The full runs are long: the CIFAR-10 attacks (Table 2) and the Fig. 7 grid at 1000 repetitions take the longest. Run the [smoke test](#step-2b-optional-recommended-smoke-test) first.
 
 | Script | Paper item | Runtime |
 |---|---|---|
+| `smoke.sh` | all (reduced) | ~10 min |
 | `hist-da.sh` | Fig. 7 | ~4.5 h |
 | `mnist-da-new.sh` | Fig. 8 | ~9.5 h |
 | `cifar10-da.sh` | Table 2 | ~22 h |
@@ -51,11 +52,23 @@ conda env create --file env-start.yaml && conda activate GPM_ENV
 
 ```bash
 chmod +x *.sh && cd ./mnist && python __init__.py && cd ../cifar10_models && chmod +x *.sh && ./download_weights.sh && cd ../
+python -c "from cifar10_dataset.data import CIFAR10Data as C; C().train_dataloader(); C().val_dataloader()"
 ```
 
-This command:
-1. Downloads MNIST **and trains the LeNet-5 model** used for the "converged" MNIST experiments (20 epochs with Adam; prints the test accuracy at the end). The weights are saved to `mnist/lenet_weights.pth`.
-2. Downloads the pretrained CIFAR-10 weights for VGG19, ResNet50 and MobileNetV2. CIFAR-10 itself is downloaded automatically on first use.
+These commands:
+1. Download MNIST **and train the LeNet-5 model** used for the "converged" MNIST experiments (20 epochs with Adam, ~1.5 min on an RTX A6000; prints the test accuracy at the end). The weights are saved to `mnist/lenet_weights.pth`.
+2. Download the pretrained CIFAR-10 weights for VGG19, ResNet50 and MobileNetV2.
+3. Download the CIFAR-10 dataset (~170 MB) into `cifar10_dataset/data/`. The download server can be slow (it took ~20 min in one of our runs). Doing it here keeps the download out of the experiment timings.
+
+### Step 2b (Optional, Recommended): Smoke Test
+
+Before launching the full runs, check the whole pipeline (environment, data, model weights, GPU, logging, table generation) in **about 10 minutes**:
+
+```bash
+./smoke.sh                      # or: sbatch -p <partition> smoke.sh
+```
+
+`smoke.sh` runs a few configurations of every experiment family (Figs. 7–9, Tables 2–4) with 10 repetitions (`SMOKE_REPEAT=<n>` to change). It writes to `logs-smoke/` and `tables-smoke/`, so the committed logs are never touched. At the end it checks that every run wrote its CSV row and prints `SMOKE TEST PASSED` or `SMOKE TEST FAILED`. On one RTX A6000, with the data from Step 2 already downloaded, it took ~8–9 min. With only 10 repetitions, success rates are noisy, so use the smoke test to check that everything runs, not to compare numbers.
 
 ### Step 3: Run the Experiments
 
@@ -152,7 +165,7 @@ The covertness guarantee (Theorem 3.4) requires `gamma >= 2 * sqrt(d)`. The scri
 
 ## Known Discrepancies Between the Paper and the Logs
 
-The ARI reviewers found the following issues. None of them affects any claim of the paper.
+The ARI reviewers found the following issues. None of them affects any claim of the paper. The published SIGMOD version cannot be changed, so the corrections will be made in an updated version of the [arXiv preprint](https://arxiv.org/abs/2509.23834). Until then, this list is the reference.
 
 - **Number of repetitions (Fig. 7).** Section 7 says all experiments are repeated 100 times unless specified otherwise. The DP-hist distinguishing attacks (Fig. 7, `hist-da.sh`) actually use **1000** repetitions.
 - **Table 3 (typos in the paper).** Compared with `logs/gm.csv` (medians):
@@ -162,3 +175,7 @@ The ARI reviewers found the following issues. None of them affects any claim of 
 - **Table 2 log.** An earlier version of `logs/cifar10-da.csv` contained only the "not converged" half of Table 2, because the `--pretrained` runs of a later re-run had failed. It has been replaced with the complete log of a full run (all 144 rows). The paper's Table 2 comes from a separate run of the same script. It differs from the committed log by at most 1 / 2 / 6 percentage points for β = 10⁻⁵ / 10⁻⁴ / 10⁻³.
 - **Table 4 (last digits).** A few printed values differ from `logs/l2.csv` in the last digits, e.g. d = 65536, ε* = 0.25, GPM: 6526.8 in the paper vs. 6529.8 in the log.
 - **Table 4 (GM row).** The script that originally produced `logs/l2.csv` was not included in the first release. `hist-l2.py` / `hist-l2.sh` now compute all three rows (Expect = σ√d, GM, GPM) with β = 10⁻⁴ and γ = 2√d, in the same CSV format.
+
+## License
+
+This project is released under the [MIT License](LICENSE). The CIFAR-10 model definitions in `cifar10_models/` are third-party code by Huy Phan, also MIT-licensed (see `cifar10_models/LICENSE.txt`).

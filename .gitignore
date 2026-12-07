@@ -175,3 +175,7 @@ cython_debug/
 
 # Other folders
 .vscode/
+# Smoke-test outputs (smoke.sh)
+logs-smoke/
+plots-smoke/
+tables-smoke/
