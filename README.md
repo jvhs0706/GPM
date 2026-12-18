@@ -51,14 +51,14 @@ conda env create --file env-start.yaml && conda activate GPM_ENV
 ### Step 2: Prepare Data and Models
 
 ```bash
-chmod +x *.sh && cd ./mnist && python __init__.py && cd ../cifar10_models && chmod +x *.sh && ./download_weights.sh && cd ../
+chmod +x *.sh cifar10_models/*.sh && ./cifar10_models/download_weights.sh
+python -c "from mnist import MNISTData; MNISTData().train_dataloader(); MNISTData().val_dataloader()"
 python -c "from cifar10_dataset.data import CIFAR10Data as C; C().train_dataloader(); C().val_dataloader()"
 ```
 
-These commands:
-1. Download MNIST **and train the LeNet-5 model** used for the "converged" MNIST experiments (20 epochs with Adam, ~1.5 min on an RTX A6000; prints the test accuracy at the end). The weights are saved to `mnist/lenet_weights.pth`.
-2. Download the pretrained CIFAR-10 weights for VGG19, ResNet50 and MobileNetV2.
-3. Download the CIFAR-10 dataset (~170 MB) into `cifar10_dataset/data/`. The download server can be slow (it took ~20 min in one of our runs). Doing it here keeps the download out of the experiment timings.
+The installer verifies the checkpoints and downloads any required archive parts from a [pinned Hugging Face revision](https://huggingface.co/jvhs0706/GPM/tree/15d6faa21348b3d726b3795f1c4c8029fdbb65e6). The archive includes the MNIST LeNet-5 checkpoint and the VGG19, ResNet50, and MobileNetV2 checkpoints used for the CIFAR-10 experiments in Tables 2 and 3. For offline installation, place `gpm-pretrained-weights.zip` or all five archive parts in the repository root before running the installer.
+
+The two Python commands download the MNIST and CIFAR-10 datasets before the experiments. The CIFAR-10 dataset (~170 MB) is saved to `cifar10_dataset/data/`. The download server can be slow (it took ~20 min in one of our runs). Doing it here keeps the download out of the experiment timings.
 
 ### Step 2b (Optional, Recommended): Smoke Test
 
