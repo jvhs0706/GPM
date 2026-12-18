@@ -51,7 +51,7 @@ conda env create --file env-start.yaml && conda activate GPM_ENV
 ### Step 2: Prepare Data and Models
 
 ```bash
-chmod +x *.sh cifar10_models/*.sh && ./cifar10_models/download_weights.sh
+chmod +x *.sh && ./download_weights.sh
 python -c "from mnist import MNISTData; MNISTData().train_dataloader(); MNISTData().val_dataloader()"
 python -c "from cifar10_dataset.data import CIFAR10Data as C; C().train_dataloader(); C().val_dataloader()"
 ```

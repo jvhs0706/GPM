@@ -18,8 +18,7 @@ PARTS=(
   "6b6daf88717bd2aeecaeb9b22c13f2f4224f1e343317ed19eaadfc9261d93120  $ZIP_FILE_NAME.part04"
 )
 
-# work from the repository root (parent of this script's directory)
-cd "$(dirname "$0")/.."
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 WEIGHT_CHECKSUMS=$(cat <<'EOF'
 8d5c7e8d0383f660de7201d1b29c9964c0f4393394e6066460bee04a68f01173  cifar10_models/state_dicts/densenet121.pt
